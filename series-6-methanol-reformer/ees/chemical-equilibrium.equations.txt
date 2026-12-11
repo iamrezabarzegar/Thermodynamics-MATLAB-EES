@@ -1,0 +1,50 @@
+$UnitSystem SI K Pa J molar
+ 
+y_MeOH = 0.297
+y_H2O = 0.703
+n_dot_out = 0.451 
+T_tank_K = 110 + 273.15
+ 
+T_ref = 250
+T_ref_K = T_ref_C + 273.15
+P_ref_atm = 1
+ 
+K_1 = exp(-58200 / (8.314 * T_ref_K) + 70.5)
+K_2 = exp(-41200 / (8.314 * T_ref_K) + 42.5 / 8.314)
+ 
+n0_MeOH = y_MeOH
+n0_H2O = y_H2O
+ 
+n_MeOH = n0_MeOH - xi_1
+n_H2O  = n0_H2O - xi_1 + xi_2
+n_CO2  = xi_1 - xi_2
+n_H2   = 3 * xi_1 - xi_2
+n_CO   = xi_2
+n_tot  = n_MeOH + n_H2O + n_CO2 + n_H2 + n_CO
+ 
+z_MeOH = n_MeOH / n_tot
+z_H2O  = n_H2O / n_tot
+z_CO2  = n_CO2 / n_tot
+z_H2   = n_H2 / n_tot
+z_CO   = n_CO / n_tot
+ 
+P_MeOH = z_MeOH * P_ref_atm
+P_H2O  = z_H2O * P_ref_atm
+P_CO2  = z_CO2 * P_ref_atm
+P_H2   = z_H2 * P_ref_atm
+P_CO   = z_CO * P_ref_atm
+ 
+(P_CO2 * P_H2^3) / K_1 = P_MeOH * P_H2O
+P_CO * P_H2O = K_2 * P_CO2 * P_H2
+ 
+H2_yield = n_H2 / n0_MeOH
+CO_ppm = z_CO * 1e6
+ 
+dH_SR = 49500 
+dH_RWGS = 41200
+Cp_MeOH = 50
+Cp_H2O = 35
+ 
+Q_preheat = n_dot_out * (y_MeOH * Cp_MeOH + y_H2O * Cp_H2O) * (T_ref_K - T_tank_K)
+Q_rxn = n_dot_out * (xi_1 * dH_SR + xi_2 * dH_RWGS)
+Q_ref_kW = (Q_preheat + Q_rxn) / 1000

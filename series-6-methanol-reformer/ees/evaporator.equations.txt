@@ -1,0 +1,20 @@
+$UnitSystem SI K Pa J molar
+ 
+T_tank = 110 
+T_tank_K = T_tank_C + 273.15
+ 
+P_set = 101325
+K_v = 1e-5
+ 
+x_MeOH = 0.33
+x_H2O = 1 - x_MeOH
+ 
+P_sat_MeOH = pressure(Methanol, T=T_tank_K, x=0) 
+P_sat_H2O  = pressure(Water, T=T_tank_K, x=0)
+ 
+P_tank = x_MeOH * P_sat_MeOH + x_H2O * P_sat_H2O
+ 
+y_MeOH = x_MeOH * P_sat_MeOH / P_tank
+y_H2O  = x_H2O * P_sat_H2O / P_tank
+ 
+n_dot_out = K_v * max(0, P_tank - P_set)
