@@ -1,0 +1,35 @@
+Function w_num(m, C_p, T_i, T_0, dT)
+    W = 0
+    T_current = T_i
+    Repeat
+        T_next = T_current - dT
+        If (T_next < T_0) Then T_next = T_0
+        
+        T_avg = (T_current + T_next) / 2  
+        eta_step = 1 - (T_0 / T_avg)
+        Q_step = m * C_p * (T_current - T_next)
+        
+        W = W + eta_step * Q_step
+        T_current = T_next
+    Until (T_current <= T_0)
+    W_num = W
+End
+ 
+m = 100000 [kg]
+T_i = 350 [K]
+T_0 = 300 [K]
+C_p = 4.184 [kJ/kg-K]
+ 
+"Exact solution using integral"
+ 
+W_exact_integral = integral(-m * C_p * (1 - T_0/T), T, T_i, T_0)
+ 
+"Numerical solution"
+ 
+W_deltaT_1 = w_num(m, C_p, T_i, T_0, 1)
+W_deltaT_2 = w_num(m, C_p, T_i, T_0, 2)
+W_deltaT_5 = w_num(m, C_p, T_i, T_0, 5)
+ 
+Error_dT_1 = abs(W_exact_integral - W_deltaT_1) / W_exact_integral * 100
+Error_dT_2 = abs(W_exact_integral - W_deltaT_2) / W_exact_integral * 100
+Error_dT_5 = abs(W_exact_integral - W_deltaT_5) / W_exact_integral * 100

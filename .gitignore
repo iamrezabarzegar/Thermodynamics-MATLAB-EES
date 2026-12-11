@@ -1,0 +1,7 @@
+# REFPROP files are licensed separately
+refpropm.m
+rp_proto*.m
+REFPRP64*
+*.asv
+.DS_Store
+Thumbs.db

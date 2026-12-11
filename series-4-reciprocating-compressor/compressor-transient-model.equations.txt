@@ -1,0 +1,169 @@
+$UnitSystem SI K Pa J rad
+$IntegralMethod RungeKutta4
+$IntegralAutoStep On
+ 
+Procedure get_derivs(t, P_in, m_in, ys_in, vs_in, yd_in, vd_in : dP_dt, dm_dt, dys_dt, dvs_dt, dyd_dt, dvd_dt, mdot_out)
+    om_p = 1200 * 2 * pi / 60
+    rc_p = 0.030
+    Lc_p = 0.100
+    Ap_p = pi * 0.080^2 / 4
+    Vcl_p = 0.04 * Ap_p * 0.060
+    Acl_p = 5 * Ap_p
+    Lmx_p = 0.003
+    
+    Ps_p = 101000
+    Ts_p = 298.0
+    Pd_p = 700000
+    hcv_p = 300.0
+    kv_p = 2000
+    mv_p = 0.005
+    Dprt_p = 0.020
+    Aprt_p = pi * Dprt_p^2 / 4
+    Cd_p = 0.7
+    gam_p = 1.4
+    Rg_p = 287.05
+    cp_p = gam_p * Rg_p / (gam_p - 1)
+    PRc_p = (2 / (gam_p + 1))^(gam_p / (gam_p - 1))
+    
+    K_stop = 100000  
+    C_stop = 45    
+    
+    theta_p = om_p * t
+    sin_p = sin(theta_p)
+    cos_p = cos(theta_p)
+    arg_p = max(1 - (rc_p * sin_p / Lc_p)^2, 1e-12)
+    x_p = rc_p * (1 - cos_p) + Lc_p * (1 - sqrt(arg_p))
+    V_p = Vcl_p + Ap_p * x_p
+    dVdth_p = Ap_p * rc_p * sin_p * (1 + rc_p * cos_p / (Lc_p * sqrt(arg_p)))
+    dVdt_p = om_p * dVdth_p
+    
+    P_p = max(P_in, 1000)
+    m_p = max(m_in, 1e-10)
+    T_p = max(P_p * V_p / (m_p * Rg_p), 100)
+    
+    ys_p = max(ys_in, 0)
+    mdot_in = 0
+    If (ys_p >= 1e-9) and (P_p < Ps_p) Then
+        PR_s = P_p / Ps_p
+        If (PR_s < PRc_p) Then 
+            PR_s = PRc_p
+        Endif
+        trm_s = (gam_p / (gam_p - 1)) * (PR_s^(2/gam_p) - PR_s^((gam_p + 1)/gam_p))
+        Afl_s = pi * Dprt_p * ys_p
+        mdot_in = Cd_p * Afl_s * Ps_p * sqrt(max(2 / (Rg_p * Ts_p) * trm_s, 0))
+    Endif
+    
+    yd_p = max(yd_in, 0)
+    mdot_out = 0
+    If (yd_p >= 1e-9) and (P_p > Pd_p) Then
+        PR_d = Pd_p / P_p
+        If (PR_d < PRc_p) Then 
+            PR_d = PRc_p
+        Endif
+        trm_d = (gam_p / (gam_p - 1)) * (PR_d^(2/gam_p) - PR_d^((gam_p + 1)/gam_p))
+        Afl_d = pi * Dprt_p * yd_p
+        mdot_out = Cd_p * Afl_d * P_p * sqrt(max(2 / (Rg_p * T_p) * trm_d, 0))
+    Endif
+    
+    Qdot_p = hcv_p * Acl_p * (Ts_p - T_p)
+    
+    dP_dt = (gam_p - 1) / V_p * (Qdot_p + mdot_in * cp_p * Ts_p - mdot_out * cP_p * T_p) - gam_p * (P_p / V_p) * dVdt_p
+    dm_dt = mdot_in - mdot_out
+    
+    pen_s_low = max(0, -ys_in)
+    pen_s_high = max(0, ys_in - Lmx_p)
+    damp_s = C_stop * vs_in * (step(-ys_in) + step(ys_in - Lmx_p))
+    Fs_pen = K_stop * pen_s_low - K_stop * pen_s_high - damp_s
+    
+    Fs_net = (Ps_p - P_p) * Aprt_p - kv_p * ys_in + Fs_pen
+    dys_dt = vs_in
+    dvs_dt = Fs_net / mv_p
+    
+    pen_d_low = max(0, -yd_in)
+    pen_d_high = max(0, yd_in - Lmx_p)
+    damp_d = C_stop * vd_in * (step(-yd_in) + step(yd_in - Lmx_p))
+    Fd_pen = K_stop * pen_d_low - K_stop * pen_d_high - damp_d
+    
+    Fd_net = (P_p - Pd_p) * Aprt_p - kv_p * yd_in + Fd_pen
+    dyd_dt = vd_in
+    dvd_dt = Fd_net / mv_p
+End
+ 
+D_b = 0.080
+S = 0.060
+r_c = S / 2
+L_c = 0.100
+A_p = pi * D_b^2 / 4
+CL = 0.04
+V_cl = CL * A_p * S
+ 
+N_rpm = 1200
+omega = N_rpm * 2 * pi / 60
+T_cyc = 60 / N_rpm
+ 
+P_suc = 101000
+T_suc = 298.0
+P_dis = 700000
+ 
+gamma = 1.4
+R_g = 287.05
+c_p_g = gamma * R_g / (gamma - 1)
+ 
+h_cv = 300.0
+A_cool = 5 * A_p
+ 
+k_v = 2000
+m_v = 0.005
+D_prt = 0.020
+A_prt = pi * D_prt^2 / 4
+L_max = 0.003
+C_d = 0.7
+ 
+V_init = V_cl + A_p * S
+m_init = P_suc * V_init / (R_g * T_suc)
+t_end = 3 * T_cyc
+dt_max = T_cyc / 10000 
+V_disp = A_p * S
+m_ideal = P_suc * V_disp / (R_g * T_suc)
+ 
+$IntegralTable t:5e-5, P_cyl, V_cyl, T_gas, y_s, y_d, mdot_dis_v, s_gas, ln_P, ln_V
+ 
+P_cyl = P_suc + integral(dP, t, 0, t_end, dt_max)
+m_cyl = m_init + integral(dm, t, 0, t_end, dt_max)
+y_s = integral(dys, t, 0, t_end, dt_max)
+v_s = integral(dvs, t, 0, t_end, dt_max)
+y_d = integral(dyd, t, 0, t_end, dt_max)
+v_d = integral(dvd, t, 0, t_end, dt_max)
+ 
+Call get_derivs(t, P_cyl, m_cyl, y_s, v_s, y_d, v_d : dP, dm, dys, dvs, dyd, dvd, mdot_dis_v)
+ 
+theta_out = omega * t
+sin_o = sin(theta_out)
+cos_o = cos(theta_out)
+arg_o = max(1 - (r_c * sin_o / L_c)^2, 1e-12)
+x_pist = r_c * (1 - cos_o) + L_c * (1 - sqrt(arg_o))
+V_cyl = V_cl + A_p * x_pist
+ 
+dVdth_o = A_p * r_c * sin_o * (1 + r_c * cos_o / (L_c * sqrt(arg_o)))
+dVdt_out = omega * dVdth_o
+ 
+T_gas = P_cyl * V_cyl / (max(m_cyl, 1e-10) * R_g)
+ 
+ 
+s_gas = c_p_g * ln(T_gas / T_suc) - R_g * ln(P_cyl / P_suc)
+ 
+ln_P = ln(P_cyl)
+ln_V = ln(V_cyl)
+ 
+ 
+ind3 = step(t - 2 * T_cyc)
+dW_dt_3 = ind3 * P_cyl * dVdt_out
+W_actual = integral(dW_dt_3, t, 0, t_end, dt_max)
+ 
+dm_dis_dt = ind3 * mdot_dis_v
+m_deliv = integral(dm_dis_dt, t, 0, t_end, dt_max)
+ 
+W_isen = m_deliv * (gamma / (gamma - 1)) * R_g * T_suc * ((P_dis / P_suc)^((gamma - 1) / gamma) - 1)
+eta_isen = W_isen / max(abs(W_actual), 1e-6) * 100
+eta_vol = m_deliv / m_ideal * 100
+W_dot = abs(W_actual) / T_cyc

@@ -1,0 +1,13 @@
+eta_conv = 0.95
+c_elec = 0.11
+C_annual_conv = 350
+Delta_C_install = 800
+ 
+E_in_conv = C_annual_conv / c_elec
+Q_out = E_in_conv * eta_conv
+ 
+E_in_HP = Q_out / COP
+C_annual_HP = E_in_HP * c_elec
+ 
+Savings_annual = C_annual_conv - C_annual_HP
+Payback_Period = Delta_C_install / Savings_annual

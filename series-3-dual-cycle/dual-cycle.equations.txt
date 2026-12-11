@@ -1,0 +1,49 @@
+P[1] = 100 [kPa]
+T[1] = 300 [K]
+r_ratio = 14 " -> for running alter values in the table for r_ratio , commented this line so we dont get any errors. also the original r_ratio is 14 , I changed it to 10 , 8 , 6 , 4 for the last part ( plot for the ddifferent r_ratio with legend"
+T[4] = 2200 [K]
+q_in = 1520.4 [kJ/kg]
+n = 1.3
+R = 0.287 [kJ/kg-K]
+ 
+v[1] = R * T[1] / P[1]
+u[1] = intenergy(Air, T=T[1])
+s[1] = entropy(Air, T=T[1], P=P[1])
+ 
+v[2] = v[1] / r_ratio
+P[2] * v[2]^n = P[1] * v[1]^n
+T[2] = P[2] * v[2] / R
+u[2] = intenergy(Air, T=T[2])
+s[2] = entropy(Air, T=T[2], P=P[2])
+ 
+w_12 = (P[2]*v[2] - P[1]*v[1]) / (1 - n)
+ 
+v[3] = v[2]
+P[3] = R * T[3] / v[3]
+u[3] = intenergy(Air, T=T[3])
+h[3] = enthalpy(Air, T=T[3])
+s[3] = entropy(Air, T=T[3], P=P[3])
+ 
+q_in_v = u[3] - u[2] 
+ 
+P[4] = P[3]
+v[4] = R * T[4] / P[4]
+u[4] = intenergy(Air, T=T[4])
+h[4] = enthalpy(Air, T=T[4])
+s[4] = entropy(Air, T=T[4], P=P[4])
+ 
+q_in_p = h[4] - h[3]
+w_34 = P[3] * (v[4] - v[3])
+ 
+q_in = q_in_v + q_in_p
+ 
+v[5] = v[1]
+P[5] * v[5]^n = P[4] * v[4]^n
+T[5] = P[5] * v[5] / R
+u[5] = intenergy(Air, T=T[5])
+s[5] = entropy(Air, T=T[5], P=P[5])
+ 
+w_45 = (P[5]*v[5] - P[4]*v[4]) / (1 - n)
+ 
+w_net = w_12 + w_34 + w_45
+eta_th = w_net / q_in

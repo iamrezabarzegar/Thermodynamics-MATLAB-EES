@@ -1,0 +1,41 @@
+P_cond = 10 [kPa]
+P_boiler = 15000 [kPa]
+T3 = 500 [C]
+T5 = 500 [C]
+ 
+P1 = P_cond
+h1 = enthalpy(Steam, P=P1, x=0)
+v1 = volume(Steam, P=P1, x=0)
+s1 = entropy(Steam, P=P1, x=0)
+ 
+P2 = P_boiler
+s2 = s1
+w_pump = v1 * (P2 - P1)
+h2 = h1 + w_pump
+ 
+P3 = P_boiler
+h3 = enthalpy(Steam, P=P3, T=T3)
+s3 = entropy(Steam, P=P3, T=T3)
+ 
+P4 = P_reheat
+s4 = s3 
+h4 = enthalpy(Steam, P=P4, s=s4)
+ 
+P5 = P_reheat
+h5 = enthalpy(Steam, P=P5, T=T5)
+s5 = entropy(Steam, P=P5, T=T5)
+ 
+P6 = P_cond
+s6 = s5 
+h6 = enthalpy(Steam, P=P6, s=s6)
+ 
+q_in_primary = h3 - h2
+q_in_reheat = h5 - h4
+q_in_total = q_in_primary + q_in_reheat
+ 
+w_turb_HP = h3 - h4
+w_turb_LP = h5 - h6
+w_turb_total = w_turb_HP + w_turb_LP
+ 
+w_net = w_turb_total - w_pump
+Eta_th = w_net / q_in_total * 100
