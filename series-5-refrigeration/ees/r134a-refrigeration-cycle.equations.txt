@@ -1,0 +1,25 @@
+Fluid$ = 'R134a'
+P_cond = 1400 [kPa]
+ 
+// P_evap = 100 [kPa]
+ 
+P[1] = P_evap
+x[1] = 1
+h[1] = enthalpy(Fluid$, P=P[1], x=x[1])
+s[1] = entropy(Fluid$, P=P[1], x=x[1])
+ 
+P[2] = P_cond
+s[2] = s[1] 
+h[2] = enthalpy(Fluid$, P=P[2], s=s[2])
+ 
+P[3] = P_cond
+x[3] = 0
+h[3] = enthalpy(Fluid$, P=P[3], x=x[3])
+ 
+P[4] = P_evap
+h[4] = h[3]
+ 
+q_in = h[1] - h[4]
+w_comp = h[2] - h[1] 
+ 
+COP = q_in / w_comp
